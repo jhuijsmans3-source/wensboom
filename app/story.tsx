@@ -9,6 +9,7 @@ const stepArt = ['bauble', 'toys', 'wrapped', 'gifts'];
 
 const transparentLogos: Record<string, string> = {
   'fontys.jpg': 'fontys.webp',
+  'klokhuis.png': 'klokhuis.webp',
   'wijeindhoven.jpg': 'wijeindhoven.webp',
 };
 
@@ -25,7 +26,6 @@ export default function Story({ location, config }: {
   config: ReturnType<typeof validateConfig>;
 }) {
   const [english, setEnglish] = useState(false);
-  const [paused, setPaused] = useState(false);
   const copy = english ? en : nl;
   const locale = english ? 'en-GB' : 'nl-NL';
   useEffect(() => {
@@ -44,20 +44,17 @@ export default function Story({ location, config }: {
     copy.received.replace('{received}', number.format(count)).replace('{total}', number.format(config.totalWishes));
 
   const [lead, ...localPartners] = partners[location];
-  return <div className="story" data-location={location} data-paused={paused} data-complete={progress.complete}>
+  return <div className="story" data-location={location} data-complete={progress.complete}>
     <header className="hero">
       <nav className="site-nav" aria-label={copy.choose}>
-        <Link className="brand" href="/" aria-label={copy.choose}>
+        <Link className="brand" data-logo={lead[0]} href="/" aria-label={copy.choose}>
           <PartnerLogo file={lead[0]} name={lead[1]} />
           {location === 'fontys' && <span>Paramedisch</span>}
         </Link>
-        <div className="controls">
-          {location === 'fontys' && <div className="languages" role="group" aria-label={copy.language}>
-            <button type="button" lang="nl" aria-pressed={!english} onClick={() => setEnglish(false)}>NL</button>
-            <button type="button" lang="en" aria-pressed={english} onClick={() => setEnglish(true)}>EN</button>
-          </div>}
-          <button type="button" className="motion" onClick={() => setPaused(!paused)}>{paused ? copy.resume : copy.pause}</button>
-        </div>
+        {location === 'fontys' && <div className="languages" role="group" aria-label={copy.language}>
+          <button type="button" lang="nl" aria-pressed={!english} onClick={() => setEnglish(false)}>NL</button>
+          <button type="button" lang="en" aria-pressed={english} onClick={() => setEnglish(true)}>EN</button>
+        </div>}
       </nav>
       <div className="hero-scene" aria-hidden="true" style={{
         '--tree-light': (progress.percent ?? (count ? 15 : 0)) / 100,
@@ -131,7 +128,7 @@ export default function Story({ location, config }: {
       <h2>{copy.closing}</h2>
       <p>{copy.partners}</p>
       <ul className="partners">
-        {[lead, ...localPartners].map(([file, name]) => <li key={file} data-logo={file}>
+        {[lead, ...localPartners].map(([file, name]) => <li key={file}>
           <PartnerLogo file={file} name={name} />
           {name === 'Fontys' && <span>Paramedisch</span>}
         </li>)}
