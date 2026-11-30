@@ -68,7 +68,7 @@ button { font: inherit; cursor: pointer; }
 .hero::after {
   z-index: -2;
   background:
-    radial-gradient(ellipse at 34% 47%, #130f1abd 2%, #1c182252 35%, transparent 61%),
+    radial-gradient(ellipse at var(--hero-copy-center, 34%) 47%, #130f1abd 2%, #1c182252 35%, transparent 61%),
     linear-gradient(0deg, var(--night), #14182760 9%, transparent 24%);
 }
 .site-nav {
@@ -97,6 +97,18 @@ button { font: inherit; cursor: pointer; }
   width: clamp(128px, 19vw, 195px);
   height: auto;
   filter: drop-shadow(0 1px 2px #1f152884);
+}
+picture[data-logo='klokhuis.png'] {
+  position: relative;
+  isolation: isolate;
+}
+picture[data-logo='klokhuis.png']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -85% -27%;
+  background: radial-gradient(ellipse closest-side, #fffbef 56%, #fff3d9bb 70%, #ffeece55 86%, transparent);
+  pointer-events: none;
 }
 .brand[data-logo='fontys.jpg'] img { width: clamp(82px, 10vw, 118px); }
 .brand[data-logo='fontys.jpg']::before {
@@ -548,6 +560,20 @@ footer p { margin: .45rem 0 1.2rem; text-shadow: 0 2px 4px #3f1428; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (min-width: 951px) {
+  .hero { --hero-copy-center: 42%; }
+  .hero-copy {
+    --copy-width: min(48%, 620px);
+    width: var(--copy-width);
+    margin-inline-start: calc(var(--hero-copy-center) - var(--copy-width) / 2);
+  }
+  .hero-tree {
+    --tree-width: min(36vw, 510px);
+    width: var(--tree-width);
+    right: calc(26% - var(--tree-width) / 2);
+  }
 }
 
 @media (max-width: 950px) {

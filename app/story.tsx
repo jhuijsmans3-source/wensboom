@@ -15,7 +15,7 @@ const transparentLogos: Record<string, string> = {
 
 function PartnerLogo({ file, name }: { file: string; name: string }) {
   const transparent = transparentLogos[file];
-  return <picture>
+  return <picture data-logo={file}>
     {transparent && <source srcSet={'/brand/transparent/' + transparent} type="image/webp" />}
     <img src={'/brand/' + file} alt={name} />
   </picture>;
