@@ -69,6 +69,9 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       }
       expect(Math.max(...logoHeights) - Math.min(...logoHeights)).toBeLessThan(1);
       await expect(page.locator('.partners img')).toHaveCount(logos[location].length);
+      const copyright = page.locator('footer').getByText('© JHed', { exact: true });
+      if (location === 'fontys') await expect(copyright).toBeVisible();
+      else await expect(copyright).toHaveCount(0);
       await expect(page.locator('.site-nav button')).toHaveCount(location === 'fontys' ? 2 : 0);
       await expect(page.getByText(/uiterlijk donderdag 17 december 2026/)).toBeVisible();
       await expect(page.getByText(/tweedehands in uitstekende staat/)).toBeVisible();

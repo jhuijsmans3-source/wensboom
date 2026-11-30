@@ -155,6 +155,7 @@ export default function Story({ location, config }: {
           {name === 'Fontys' && <span>Paramedisch</span>}
         </li>)}
       </ul>
+      {location === 'fontys' && <small className="copyright">© JHed</small>}
     </footer>
   </div>;
 }
