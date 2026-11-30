@@ -1,0 +1,96 @@
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { expect, test } from '@playwright/test';
+
+test.use({ launchOptions: { executablePath: process.env.CHROMIUM_PATH } });
+
+const types: Record<string, string> = {
+  '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
+  '.txt': 'text/plain', '.webp': 'image/webp', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.route('http://wensboom.test/**', async route => {
+    const pathname = new URL(route.request().url()).pathname;
+    let path = join('out', pathname);
+    if (pathname.endsWith('/')) path = join(path, 'index.html');
+    try {
+      await route.fulfill({
+        body: await readFile(path),
+        contentType: types[extname(path)],
+      });
+    } catch {
+      await route.fulfill({ status: 404 });
+    }
+  });
+});
+
+const logos = {
+  fontys: ['fontys.jpg', 'anders-eindhoven.png', 'wijeindhoven.jpg'],
+  klokhuis: ['klokhuis.png', 'lev-laarbeek.svg'],
+};
+
+for (const location of ['fontys', 'klokhuis'] as const) {
+  for (const width of [320, 390, 768, 1440]) {
+    test(`${location} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width >= 768 ? 900 : 844 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const pageErrors: string[] = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto(`http://wensboom.test/${location}/`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(/De Wensboom\s*2026/);
+      await expect(page.getByText('Binnenkort vind je hier de actuele stand.')).toBeVisible();
+      await expect(page.locator('progress')).toHaveCount(0);
+      await expect(page.getByText('De Wensboom is in voorbereiding.')).toBeVisible();
+      expect(await page.locator('html').evaluate(el => el.scrollWidth)).toBe(width);
+      expect(await page.locator('.steps p').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+      for (const [index, logo] of logos[location].entries()) {
+        const img = page.locator('.partners img').nth(index);
+        await expect(img).toHaveAttribute('src', '/brand/' + logo);
+        expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      }
+      await expect(page.locator('.partners img')).toHaveCount(logos[location].length);
+      await expect(page.getByText(/uiterlijk donderdag 17 december 2026/)).toBeVisible();
+      await expect(page.getByText(/tweedehands in uitstekende staat/)).toBeVisible();
+      await expect(page.getByText(/nummer van de kerstbal duidelijk zichtbaar.*kerstbal houden/)).toBeVisible();
+      expect(await page.locator('.snow').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+      if (process.env.WRITE_SCREENSHOTS) {
+        await page.screenshot({ fullPage: true, path: `docs/review/${location}-${width}.jpg`, type: 'jpeg', quality: 85 });
+      }
+      const cta = page.getByRole('link', { name: 'Zo doe je mee' });
+      await cta.focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/#meedoen$/);
+      await expect(page.locator('#meedoen')).toBeFocused();
+      const question = page.locator('summary').first();
+      await question.focus();
+      await page.keyboard.press('Enter');
+      await expect(question.locator('..')).toHaveAttribute('open', '');
+      if (location === 'fontys') {
+        const english = page.getByRole('button', { name: 'EN', exact: true });
+        await english.focus();
+        await page.keyboard.press('Enter');
+        await expect(english).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        await expect(page.getByText(/Thursday, 17 December 2026, inclusive/)).toBeVisible();
+        await expect(page).toHaveURL(/\/fontys\//);
+        await page.getByRole('button', { name: 'NL' }).click();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+      } else {
+        await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveCount(0);
+      }
+      expect(pageErrors).toEqual([]);
+    });
+  }
+}
+
+test('location choice and animation control', async ({ page }) => {
+  await page.goto('http://wensboom.test/');
+  await page.getByRole('link', { name: 'OBS Het Klokhuis' }).click();
+  await expect(page).toHaveURL(/\/klokhuis\/$/);
+  await page.getByRole('button', { name: 'Beweging pauzeren' }).click();
+  await expect(page.locator('.snow')).toHaveCSS('animation-play-state', 'paused');
+  await page.getByRole('button', { name: 'Beweging hervatten' }).click();
+  await expect(page.locator('.snow')).toHaveCSS('animation-play-state', 'running');
+});

@@ -1,0 +1,14 @@
+# De Wensboom 2026 — ontwerpcontract v1.0
+Visuele referentie: visual-reference.png. Deze is een sfeerreferentie, geen pixel-perfecte bron en geen publiceerbare webpagina. Teksten, logo's en fictieve tellerstanden in de referentie zijn niet leidend.
+
+## Art direction
+Painted Christmas Storybook × Cinematic Magic. Nachtelijk winterlandschap, warme gouden lichtjes, donker dennenbos, bordeaux, crème papier, sneeuw en geschilderde objecten met filmische diepte. Kleuren: #102B28, #285443, #943D45, #D8B478, #F5EFE3. Gebruik een karaktervolle serif voor koppen en een goed leesbare sans-serif voor tekst. Houten titelbord, rood editielint, centrale boom, lantaarn, subtiele winterdieren en gouden draad. Geen generieke kaartenlayout.
+
+## Beeldproductie
+Maak tekstvrije, logovrije losse illustraties in één consistente stijl: WB01 nachtelijke achtergrond met vrije tekstruimte; WB02 centrale kerstboom (los, transparant); WB03 sneeuwvoorgrond; WB04 dennentakken; WB05 rode kerstbal met leeg label; WB06 speelgoed/boeken/knuffel; WB07 ingepakt cadeau met leeg label; WB08 boomvoet; WB09 losse geschenkvarianten; WB10 ster/gloed; WB11 lantaarn; WB12 houten titelbord en leeg lint. Gebruik transparantie waar zinvol. Maak geen volledige website als één afbeelding. Als beeldgeneratie niet beschikbaar is, meld dit en gebruik tijdelijke duidelijk gemarkeerde placeholders uitsluitend in preview; geen visuele acceptatie claimen. Optimaliseer naar WebP/AVIF met fallback waar nodig. Tekst en nummers als HTML. Bouw geen fictieve herkenbare schoolgebouwen als feitelijke weergave.
+
+## Layout en dynamiek
+Hero: titel, slogan, korte lokale uitnodiging, werkende ankerknop 'Zo doe je mee', taalkeuze Fontys. Kerstwensmeter kort na hero; stappen 1–4 daarna; afsluiting, FAQ en partnerstrook. Op mobiel stappen verticaal, op breed scherm eventueel naast elkaar. Gouden draad verbindt stappen; subtiele sneeuw, bewegende kerstballen en twinkelende lichten. Kerstwensmeter: verlichting en geschenkstapel afhankelijk van echte ontvangen stand, plus exacte tekst en voortgangsbalk; geen valse 1-op-1 visuele telling claimen. Bij onbekend totaal geen percentage of fictieve stand. Bij voltooiing extra stergloed en danktekst. Geen autoplay audio, scrolljacking of verplichte animatie. Respecteer prefers-reduced-motion; bied pauzeren van voortdurende decoratieve beweging. Leesbare contrasten, semantische HTML, toetsenbordbediening, minimaal 44px aanraakdoelen als ontwerpdoel.
+
+## Logo's
+Gebruik de vijf originele bestanden in public/brand byte-ongewijzigd. Plaats op passende neutrale achtergrond met voldoende witruimte, behoud verhouding en kleuren. Fontys Paramedisch als aparte HTML-tekst, niet als aangepaste logoafbeelding. Partners gelijkwaardig zichtbaar, niet overheersend. Geen gegenereerde logo's, geen kleurfilters. Fontys en WIJeindhoven hebben witte JPG-achtergrond; ontwerp de logozone daarop.

@@ -1,0 +1,127 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { en, nl, partners, type Location } from './content';
+import { getProgress, type validateConfig } from './progress';
+
+const stepArt = ['bauble', 'toys', 'wrapped', 'gifts'];
+
+export default function Story({ location, config }: {
+  location: Location;
+  config: ReturnType<typeof validateConfig>;
+}) {
+  const [english, setEnglish] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const copy = english ? en : nl;
+  const locale = english ? 'en-GB' : 'nl-NL';
+  useEffect(() => {
+    document.documentElement.lang = english ? 'en' : 'nl';
+    return () => { document.documentElement.lang = 'nl'; };
+  }, [english]);
+
+  const date = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'full', timeZone: 'UTC',
+  }).format(new Date(config.deadline + 'T12:00:00Z'));
+  const progress = getProgress(config.receivedGifts, config.totalWishes);
+  const number = new Intl.NumberFormat(locale);
+  const count = config.receivedGifts;
+  const meterText = count === null ? copy.pending :
+    config.totalWishes === null ? copy.totalPending.replace('{received}', number.format(count)) :
+    copy.received.replace('{received}', number.format(count)).replace('{total}', number.format(config.totalWishes));
+
+  const [lead, ...localPartners] = partners[location];
+  return <div className="story" data-paused={paused} data-complete={progress.complete}>
+    <header className="hero">
+      <nav className="site-nav" aria-label={copy.choose}>
+        <Link className="brand" href="/" aria-label={copy.choose}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={'/brand/' + lead[0]} alt={lead[1]} />
+          {location === 'fontys' && <span>Paramedisch</span>}
+        </Link>
+        <div className="controls">
+          {location === 'fontys' && <div className="languages" role="group" aria-label={copy.language}>
+            <button type="button" lang="nl" aria-pressed={!english} onClick={() => setEnglish(false)}>NL</button>
+            <button type="button" lang="en" aria-pressed={english} onClick={() => setEnglish(true)}>EN</button>
+          </div>}
+          <button type="button" className="motion" onClick={() => setPaused(!paused)}>{paused ? copy.resume : copy.pause}</button>
+        </div>
+      </nav>
+      <div className="hero-scene" aria-hidden="true" style={{
+        '--tree-light': (progress.percent ?? (count ? 15 : 0)) / 100,
+      } as CSSProperties}>
+        <div className="hero-tree">
+          <i className="tree-star" />
+          <i className="tree-lights" />
+          {count !== null && count > 0 && <div className="tree-gifts">
+            <i className="gift-stack first" />
+            {(progress.percent ?? 0) >= 40 && <i className="gift-stack second" />}
+            {(progress.percent ?? 0) >= 75 && <i className="gift-stack third" />}
+          </div>}
+        </div>
+      </div>
+      <div className="snow" aria-hidden="true" />
+      <div className="hero-copy">
+        <div className="title">
+          <h1>De Wensboom <span>{config.edition}</span></h1>
+          <p>{copy.edition[location]}</p>
+        </div>
+        <h2>{copy.slogan}</h2>
+        <p className="invitation">{copy.invitation[location]}</p>
+        <a className="button" href="#meedoen">{copy.cta}</a>
+      </div>
+
+    </header>
+
+    <main>
+      <section className="meter-wrap" aria-labelledby="meter-title">
+        <div className="meter">
+          <div className="meter-art" aria-hidden="true" />
+          <div className="meter-copy">
+            <h2 id="meter-title">{copy.meter}</h2>
+            <p className="meter-subtitle">{copy.meterSubtitle}</p>
+            {progress.percent !== null && <progress aria-labelledby="meter-title" aria-describedby="meter-count" value={progress.percent} max={100} />}
+            <p id="meter-count">{meterText}</p>
+            {progress.extra > 0 && <p>{copy.surplus.replace('{extra}', number.format(progress.extra))}</p>}
+            {progress.complete && <p className="thanks">{copy.thanks}</p>}
+            <p className="status">{copy.status[config.status]}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="participate" id="meedoen" tabIndex={-1}>
+        <h2>{copy.cta}</h2>
+        <p className="intro">{copy.intro}</p>
+        <ol className="steps">
+          {copy.steps.map(([title, description], index) => <li key={stepArt[index]}>
+            <div className="step-visual" aria-hidden="true">
+              <span className="step-number">{index + 1}</span>
+              <div className={'step-art ' + stepArt[index]} />
+            </div>
+            <h3>{title}</h3>
+            <p>{description.replace('{date}', date)}</p>
+          </li>)}
+        </ol>
+      </section>
+
+      <section className="faq">
+        <h2>{copy.questions}</h2>
+        {copy.faq.map(([question, answer]) => <details key={question}>
+          <summary>{question}</summary><p>{answer}</p>
+        </details>)}
+      </section>
+    </main>
+
+    <footer>
+      <h2>{copy.closing}</h2>
+      <p>{copy.partners}</p>
+      <ul className="partners">
+        {[lead, ...localPartners].map(([file, name]) => <li key={file}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={'/brand/' + file} alt={name} />
+          {name === 'Fontys' && <span>Paramedisch</span>}
+        </li>)}
+      </ul>
+    </footer>
+  </div>;
+}

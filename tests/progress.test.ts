@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { getProgress, statuses, validateConfig } from '../app/progress.ts';
+
+test('unknown, zero, partial, complete, surplus and zero target', () => {
+  assert.equal(getProgress(null, 100).percent, null);
+  assert.equal(getProgress(8, null).percent, null);
+  assert.equal(getProgress(0, 100).percent, 0);
+  assert.equal(getProgress(25, 100).percent, 25);
+  assert.deepEqual(getProgress(10, 10), { complete: true, percent: 100, extra: 0 });
+  assert.deepEqual(getProgress(12, 10), { complete: true, percent: 100, extra: 2 });
+  assert.deepEqual(getProgress(0, 0), { complete: true, percent: 100, extra: 0 });
+});
+
+test('config validates campaign status, counts and calendar date', () => {
+  const config = { edition: 2026, deadline: '2026-12-17', receivedGifts: null, totalWishes: null };
+  for (const status of statuses) assert.equal(validateConfig({ ...config, status }).status, status);
+  assert.throws(() => validateConfig({ ...config, status: 'wrong' }));
+  assert.throws(() => validateConfig({ ...config, status: 'active', deadline: '2026-02-30' }));
+  for (const receivedGifts of [-1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => validateConfig({ ...config, status: 'active', receivedGifts }));
+  }
+});
