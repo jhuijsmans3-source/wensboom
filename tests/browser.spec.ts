@@ -7,7 +7,7 @@ test.use({ launchOptions: { executablePath: process.env.CHROMIUM_PATH } });
 const types: Record<string, string> = {
   '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
   '.txt': 'text/plain', '.webp': 'image/webp', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
 
 test.beforeEach(async ({ page }) => {
@@ -31,13 +31,20 @@ const logos = {
   klokhuis: ['klokhuis.png', 'lev-laarbeek.svg'],
 };
 
+const reviewWidths = [360, 390, 430, 768];
+
 for (const location of ['fontys', 'klokhuis'] as const) {
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, ...reviewWidths, 1440]) {
     test(`${location} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: width >= 768 ? 900 : 844 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const pageErrors: string[] = [];
       page.on('pageerror', error => pageErrors.push(error.message));
+      page.on('response', response => {
+        if (response.status() >= 400 && /\/(art|brand|fonts)\//.test(response.url())) {
+          pageErrors.push(response.url());
+        }
+      });
       await page.goto(`http://wensboom.test/${location}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/De Wensboom\s*2026/);
       await expect(page.getByText('Binnenkort vind je hier de actuele stand.')).toBeVisible();
@@ -49,16 +56,37 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         const img = page.locator('.partners img').nth(index);
         await expect(img).toHaveAttribute('src', '/brand/' + logo);
         expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+        const frame = await img.boundingBox();
+        expect(frame?.width).toBeGreaterThan(10);
+        expect(frame?.height).toBeGreaterThan(10);
+        if (logo.endsWith('.jpg')) {
+          const expected = '/brand/transparent/' + logo.replace(/\.jpg$/, '.webp');
+          expect(await img.evaluate((el: HTMLImageElement) => new URL(el.currentSrc).pathname)).toBe(expected);
+        }
       }
       await expect(page.locator('.partners img')).toHaveCount(logos[location].length);
       await expect(page.getByText(/uiterlijk donderdag 17 december 2026/)).toBeVisible();
       await expect(page.getByText(/tweedehands in uitstekende staat/)).toBeVisible();
       await expect(page.getByText(/nummer van de kerstbal duidelijk zichtbaar.*kerstbal houden/)).toBeVisible();
       expect(await page.locator('.snow').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-      if (process.env.WRITE_SCREENSHOTS) {
-        await page.screenshot({ fullPage: true, path: `docs/review/${location}-${width}.jpg`, type: 'jpeg', quality: 85 });
-      }
       const cta = page.getByRole('link', { name: 'Zo doe je mee' });
+      if (reviewWidths.includes(width)) {
+        await expect(cta).toBeInViewport({ ratio: 1 });
+        const target = await page.getByRole('button', { name: 'Beweging pauzeren' }).boundingBox();
+        expect(target?.height).toBeGreaterThanOrEqual(44);
+        if (process.env.WRITE_SCREENSHOTS) {
+          await page.evaluate(() => document.fonts.ready);
+          for (const fullPage of [false, true]) {
+            const scope = fullPage ? 'volledig' : 'viewport';
+            await page.screenshot({
+              fullPage,
+              path: `docs/review-v2/${location}-${width}-${scope}.jpg`,
+              type: 'jpeg',
+              quality: 88,
+            });
+          }
+        }
+      }
       await cta.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/#meedoen$/);
@@ -91,6 +119,7 @@ test('location choice and animation control', async ({ page }) => {
   await expect(page).toHaveURL(/\/klokhuis\/$/);
   await page.getByRole('button', { name: 'Beweging pauzeren' }).click();
   await expect(page.locator('.snow')).toHaveCSS('animation-play-state', 'paused');
+  await expect(page.locator('.tree-sparks')).toHaveCSS('animation-play-state', 'paused');
   await page.getByRole('button', { name: 'Beweging hervatten' }).click();
   await expect(page.locator('.snow')).toHaveCSS('animation-play-state', 'running');
 });

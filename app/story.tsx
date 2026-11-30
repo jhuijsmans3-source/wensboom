@@ -7,6 +7,19 @@ import { getProgress, type validateConfig } from './progress';
 
 const stepArt = ['bauble', 'toys', 'wrapped', 'gifts'];
 
+const transparentLogos: Record<string, string> = {
+  'fontys.jpg': 'fontys.webp',
+  'wijeindhoven.jpg': 'wijeindhoven.webp',
+};
+
+function PartnerLogo({ file, name }: { file: string; name: string }) {
+  const transparent = transparentLogos[file];
+  return <picture>
+    {transparent && <source srcSet={'/brand/transparent/' + transparent} type="image/webp" />}
+    <img src={'/brand/' + file} alt={name} />
+  </picture>;
+}
+
 export default function Story({ location, config }: {
   location: Location;
   config: ReturnType<typeof validateConfig>;
@@ -31,12 +44,11 @@ export default function Story({ location, config }: {
     copy.received.replace('{received}', number.format(count)).replace('{total}', number.format(config.totalWishes));
 
   const [lead, ...localPartners] = partners[location];
-  return <div className="story" data-paused={paused} data-complete={progress.complete}>
+  return <div className="story" data-location={location} data-paused={paused} data-complete={progress.complete}>
     <header className="hero">
       <nav className="site-nav" aria-label={copy.choose}>
         <Link className="brand" href="/" aria-label={copy.choose}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={'/brand/' + lead[0]} alt={lead[1]} />
+          <PartnerLogo file={lead[0]} name={lead[1]} />
           {location === 'fontys' && <span>Paramedisch</span>}
         </Link>
         <div className="controls">
@@ -53,12 +65,14 @@ export default function Story({ location, config }: {
         <div className="hero-tree">
           <i className="tree-star" />
           <i className="tree-lights" />
+          <i className="tree-sparks" />
           {count !== null && count > 0 && <div className="tree-gifts">
             <i className="gift-stack first" />
             {(progress.percent ?? 0) >= 40 && <i className="gift-stack second" />}
             {(progress.percent ?? 0) >= 75 && <i className="gift-stack third" />}
           </div>}
         </div>
+        <div className="hero-props" />
       </div>
       <div className="snow" aria-hidden="true" />
       <div className="hero-copy">
@@ -66,11 +80,12 @@ export default function Story({ location, config }: {
           <h1>De Wensboom <span>{config.edition}</span></h1>
           <p>{copy.edition[location]}</p>
         </div>
-        <h2>{copy.slogan}</h2>
-        <p className="invitation">{copy.invitation[location]}</p>
-        <a className="button" href="#meedoen">{copy.cta}</a>
+        <div className="hero-message">
+          <h2>{copy.slogan}</h2>
+          <p className="invitation">{copy.invitation[location]}</p>
+          <a className="button" href="#meedoen">{copy.cta}</a>
+        </div>
       </div>
-
     </header>
 
     <main>
@@ -116,9 +131,8 @@ export default function Story({ location, config }: {
       <h2>{copy.closing}</h2>
       <p>{copy.partners}</p>
       <ul className="partners">
-        {[lead, ...localPartners].map(([file, name]) => <li key={file}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={'/brand/' + file} alt={name} />
+        {[lead, ...localPartners].map(([file, name]) => <li key={file} data-logo={file}>
+          <PartnerLogo file={file} name={name} />
           {name === 'Fontys' && <span>Paramedisch</span>}
         </li>)}
       </ul>
