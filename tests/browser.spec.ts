@@ -73,7 +73,10 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       await expect(page.getByText(/uiterlijk donderdag 17 december 2026/)).toBeVisible();
       await expect(page.getByText(/tweedehands in uitstekende staat/)).toBeVisible();
       await expect(page.getByText(/nummer van de kerstbal duidelijk zichtbaar.*kerstbal houden/)).toBeVisible();
-      expect(await page.locator('.snow').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+      expect(await page.locator('.snow').evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('none');
+      expect(await page.locator('.snow').evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
+      await expect(page.locator('.tree-sparks i').first()).toHaveCSS('animation-name', 'none');
+      await expect(page.locator('.chimney-smoke i').first()).toHaveCSS('animation-name', 'none');
       const cta = page.getByRole('link', { name: 'Zo doe je mee' });
       if (reviewWidths.includes(width)) await expect(cta).toBeInViewport({ ratio: 1 });
       if (process.env.WRITE_SCREENSHOTS && (width === 390 || width === 1440)) {
@@ -119,7 +122,12 @@ test('location choice and default motion', async ({ page }) => {
   await page.goto('http://wensboom.test/');
   await page.getByRole('link', { name: 'OBS Het Klokhuis' }).click();
   await expect(page).toHaveURL(/\/klokhuis\/$/);
-  await expect(page.locator('.snow')).toHaveCSS('animation-name', 'snow');
-  await expect(page.locator('.snow')).toHaveCSS('animation-play-state', 'running');
-  await expect(page.locator('.tree-sparks')).toHaveCSS('animation-name', 'twinkle');
+  const snow = page.locator('.snow');
+  expect(await snow.evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('snow');
+  expect(await snow.evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('snow-front');
+  await expect(page.locator('.chimney-smoke i').first()).toHaveCSS('animation-name', 'chimney-smoke');
+  const lights = page.locator('.tree-sparks i');
+  await expect(lights.first()).toHaveCSS('animation-name', 'tree-sparkle');
+  const delays = await lights.evaluateAll(elements => elements.map(el => getComputedStyle(el).animationDelay));
+  expect(new Set(delays).size).toBeGreaterThan(2);
 });

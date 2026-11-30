@@ -7,6 +7,13 @@ import { getProgress, type validateConfig } from './progress';
 
 const stepArt = ['bauble', 'toys', 'wrapped', 'gifts'];
 
+// Coordinates on the tree illustration, in percentages of the image.
+const treeSparkles = [
+  [47, 12], [43, 23], [58, 23], [40, 33], [57, 35], [66, 40],
+  [34, 46], [48, 52], [66, 54], [29, 59], [56, 63], [71, 65],
+  [32, 72], [41, 75], [77, 76], [23, 83], [46, 86], [68, 84],
+];
+
 const transparentLogos: Record<string, string> = {
   'fontys.jpg': 'fontys.webp',
   'klokhuis.png': 'klokhuis.webp',
@@ -46,6 +53,11 @@ export default function Story({ location, config }: {
   const [lead, ...localPartners] = partners[location];
   return <div className="story" data-location={location} data-complete={progress.complete}>
     <header className="hero">
+      <div className="chimney-overlay" aria-hidden="true">
+        <div className="chimney-art">
+          <div className="chimney-smoke"><i /><i /><i /><i /></div>
+        </div>
+      </div>
       <nav className="site-nav" aria-label={copy.choose}>
         <Link className="brand" data-logo={lead[0]} href="/" aria-label={copy.choose}>
           <PartnerLogo file={lead[0]} name={lead[1]} />
@@ -62,7 +74,17 @@ export default function Story({ location, config }: {
         <div className="hero-tree">
           <i className="tree-star" />
           <i className="tree-lights" />
-          <i className="tree-sparks" />
+          <div className="tree-sparks">
+            {treeSparkles.map(([x, y], index) => <i
+              key={x + ':' + y}
+              style={{
+                left: x + '%',
+                top: y + '%',
+                animationDelay: -(index * .79) + 's',
+                animationDuration: (2.8 + (index % 5) * .47) + 's',
+              }}
+            />)}
+          </div>
           {count !== null && count > 0 && <div className="tree-gifts">
             <i className="gift-stack first" />
             {(progress.percent ?? 0) >= 40 && <i className="gift-stack second" />}
