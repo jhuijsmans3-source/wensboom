@@ -23,6 +23,7 @@ export const nl = {
     klokhuis: 'Samen met de kinderen, ouders en medewerkers van OBS Het Klokhuis en LEVgroep Laarbeek maken we kerst een beetje mooier voor kinderen uit onze omgeving.',
   },
   edition: { fontys: 'Fontys-editie', klokhuis: 'Het Klokhuis-editie' },
+  fontysTreeLocation: 'De Wensboom staat in R12 op de 2e verdieping.',
   cta: 'Zo doe je mee',
   intro: 'Niet voor ieder kind is een kerstcadeautje vanzelfsprekend. Iedere kerstbal in onze boom staat voor een kind dat een extra lichtpuntje kan gebruiken. Je hoeft iemand niet te kennen om iets moois voor diegene te betekenen.',
   steps: [
@@ -64,6 +65,7 @@ export const en: typeof nl = {
     klokhuis: nl.invitation.klokhuis,
   },
   edition: { fontys: 'Fontys edition', klokhuis: nl.edition.klokhuis },
+  fontysTreeLocation: 'Find the Wensboom in room R12 on the second floor.',
   cta: 'How to take part',
   intro: 'For some children, a Christmas present is far from certain. Every bauble on our tree represents a child who could use a little extra Christmas joy. You can do something kind for someone you’ve never met.',
   steps: [

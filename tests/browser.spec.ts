@@ -81,6 +81,9 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       await expect(page.locator('.tree-sparks i').first()).toHaveCSS('animation-name', 'none');
       await expect(page.locator('.chimney-smoke i').first()).toHaveCSS('animation-name', 'none');
       const cta = page.getByRole('link', { name: 'Zo doe je mee' });
+      const treeLocation = page.locator('.tree-location');
+      if (location === 'fontys') await expect(treeLocation).toHaveText('De Wensboom staat in R12 op de 2e verdieping.');
+      else await expect(treeLocation).toHaveCount(0);
       if (reviewWidths.includes(width)) await expect(cta).toBeInViewport({ ratio: 1 });
       if (process.env.WRITE_SCREENSHOTS && (width === 390 || width === 1440)) {
         await page.evaluate(() => document.fonts.ready);
@@ -110,6 +113,7 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await expect(english).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
         await expect(page.getByText(/Thursday, 17 December 2026, inclusive/)).toBeVisible();
+        await expect(treeLocation).toHaveText('Find the Wensboom in room R12 on the second floor.');
         await expect(page).toHaveURL(/\/fontys\//);
         await page.getByRole('button', { name: 'NL' }).click();
         await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
