@@ -52,11 +52,12 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await expect(page.locator('#meter-count')).toHaveText('2 van de 16 wensen ingevuld.');
         await expect(page.locator('#meter-remaining')).toHaveText('Nog 14 wensen over.');
         await expect(page.getByRole('progressbar', { name: 'Kerstwensmeter' })).toHaveAttribute('value', '12.5');
+        await expect(page.getByText('De Wensboom is open voor deelname.')).toBeVisible();
       } else {
         await expect(page.getByText('Binnenkort vind je hier de actuele stand.')).toBeVisible();
         await expect(page.locator('progress')).toHaveCount(0);
+        await expect(page.getByText('De Wensboom is in voorbereiding.')).toBeVisible();
       }
-      await expect(page.getByText('De Wensboom is in voorbereiding.')).toBeVisible();
       expect(await page.locator('html').evaluate(el => el.scrollWidth)).toBe(width);
       expect(await page.locator('.steps p').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
       const logoHeights: number[] = [];
@@ -122,6 +123,7 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await expect(treeLocation.getByText('R12 · Second floor', { exact: true })).toBeVisible();
         await expect(page.locator('#meter-count')).toHaveText('2 of 16 wishes fulfilled.');
         await expect(page.locator('#meter-remaining')).toHaveText('14 wishes remaining.');
+        await expect(page.getByText('The Giving Tree is open for participation.')).toBeVisible();
         await expect(page).toHaveURL(/\/fontys\//);
         await page.getByRole('button', { name: 'NL' }).click();
         await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
