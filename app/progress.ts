@@ -6,12 +6,16 @@ export function validateConfig(config: {
   deadline: string;
   status: string;
   totalWishes: number | null;
+  filledWishes?: number | null;
   receivedGifts: number | null;
 }) {
-  for (const count of [config.totalWishes, config.receivedGifts]) {
+  for (const count of [config.totalWishes, config.filledWishes ?? null, config.receivedGifts]) {
     if (count !== null && (!Number.isSafeInteger(count) || count < 0)) {
-      throw new Error('Gift counts must be nonnegative safe integers or null.');
+      throw new Error('Wish and gift counts must be nonnegative safe integers or null.');
     }
+  }
+  if (config.filledWishes != null && config.totalWishes !== null && config.filledWishes > config.totalWishes) {
+    throw new Error('Filled wishes cannot exceed the total number of wishes.');
   }
   const deadline = new Date(config.deadline + 'T12:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(config.deadline) ||
@@ -25,12 +29,12 @@ export function validateConfig(config: {
   return { ...config, status: config.status as Status };
 }
 
-export function getProgress(received: number | null, total: number | null) {
-  const known = received !== null && total !== null;
-  const complete = known && received >= total;
+export function getProgress(count: number | null, total: number | null) {
+  const known = count !== null && total !== null;
+  const complete = known && count >= total;
   return {
     complete,
-    percent: known ? (total === 0 ? 100 : Math.min(100, 100 * received / total)) : null,
-    extra: known ? Math.max(0, received - total) : 0,
+    percent: known ? (total === 0 ? 100 : Math.min(100, 100 * count / total)) : null,
+    extra: known ? Math.max(0, count - total) : 0,
   };
 }

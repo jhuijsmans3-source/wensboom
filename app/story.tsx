@@ -43,12 +43,19 @@ export default function Story({ location, config }: {
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: 'full', timeZone: 'UTC',
   }).format(new Date(config.deadline + 'T12:00:00Z'));
-  const progress = getProgress(config.receivedGifts, config.totalWishes);
   const number = new Intl.NumberFormat(locale);
-  const count = config.receivedGifts;
+  const { receivedGifts, totalWishes } = config;
+  const filledWishes = config.filledWishes ?? null;
+  const count = filledWishes ?? receivedGifts;
+  const progress = getProgress(count, totalWishes);
+  const giftProgress = getProgress(receivedGifts, totalWishes);
+  const remaining = filledWishes !== null && totalWishes !== null ? totalWishes - filledWishes : 0;
+  const meterCopy = filledWishes === null
+    ? { known: copy.received, pendingTotal: copy.totalPending }
+    : { known: copy.wishesFilled, pendingTotal: copy.wishesFilledTotalPending };
   const meterText = count === null ? copy.pending :
-    config.totalWishes === null ? copy.totalPending.replace('{received}', number.format(count)) :
-    copy.received.replace('{received}', number.format(count)).replace('{total}', number.format(config.totalWishes));
+    totalWishes === null ? meterCopy.pendingTotal.replace('{count}', number.format(count)) :
+    meterCopy.known.replace('{count}', number.format(count)).replace('{total}', number.format(totalWishes));
 
   const [lead, ...localPartners] = partners[location];
   return <div className="story" data-location={location} data-complete={progress.complete}>
@@ -85,10 +92,10 @@ export default function Story({ location, config }: {
               }}
             />)}
           </div>
-          {count !== null && count > 0 && <div className="tree-gifts">
+          {receivedGifts !== null && receivedGifts > 0 && <div className="tree-gifts">
             <i className="gift-stack first" />
-            {(progress.percent ?? 0) >= 40 && <i className="gift-stack second" />}
-            {(progress.percent ?? 0) >= 75 && <i className="gift-stack third" />}
+            {(giftProgress.percent ?? 0) >= 40 && <i className="gift-stack second" />}
+            {(giftProgress.percent ?? 0) >= 75 && <i className="gift-stack third" />}
           </div>}
         </div>
         <div className="hero-props" />
@@ -102,7 +109,10 @@ export default function Story({ location, config }: {
         <div className="hero-message">
           <h2>{copy.slogan}</h2>
           <p className="invitation">{copy.invitation[location]}</p>
-          {location === 'fontys' && <p className="tree-location">{copy.fontysTreeLocation}</p>}
+          {location === 'fontys' && <p className="tree-location">
+            <span>{copy.fontysTreeLocation.label}</span>
+            <strong>R12 · {copy.fontysTreeLocation.floor}</strong>
+          </p>}
           <a className="button" href="#meedoen">{copy.cta}</a>
         </div>
       </div>
@@ -115,8 +125,14 @@ export default function Story({ location, config }: {
           <div className="meter-copy">
             <h2 id="meter-title">{copy.meter}</h2>
             <p className="meter-subtitle">{copy.meterSubtitle}</p>
-            {progress.percent !== null && <progress aria-labelledby="meter-title" aria-describedby="meter-count" value={progress.percent} max={100} />}
+            {progress.percent !== null && <progress aria-labelledby="meter-title"
+              aria-describedby={remaining > 0 ? 'meter-count meter-remaining' : 'meter-count'}
+              value={progress.percent} max={100} />}
             <p id="meter-count">{meterText}</p>
+            {remaining > 0 && <p id="meter-remaining"><strong>{remaining === 1
+              ? copy.oneWishRemaining
+              : copy.wishesRemaining.replace('{count}', number.format(remaining))}
+            </strong></p>}
             {progress.extra > 0 && <p>{copy.surplus.replace('{extra}', number.format(progress.extra))}</p>}
             {progress.complete && <p className="thanks">{copy.thanks}</p>}
             <p className="status">{copy.status[config.status]}</p>

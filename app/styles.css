@@ -264,13 +264,22 @@ picture[data-logo='klokhuis.png']::before {
   text-shadow: 0 1px 2px #100b15, 0 1px 7px #100b15;
 }
 .tree-location {
+  display: grid;
+  justify-items: center;
+  gap: .12rem;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto .8rem;
+  padding: .48rem 1.15rem .54rem;
+  border: 1px solid #e8ba7cbf;
+  border-radius: .4rem;
+  background: #261826ef;
   color: #ffe3a7;
-  font-weight: 650;
-  line-height: 1.45;
-  text-wrap: balance;
-  text-shadow: 0 1px 4px #100b15;
+  line-height: 1.28;
+  box-shadow: 0 .25rem .65rem #100b1570;
 }
+.tree-location span { color: #ffedd2; font-size: .875rem; }
+.tree-location strong { font-size: clamp(1.12rem, 2.2vw, 1.35rem); }
 
 .hero-scene, .snow {
   position: absolute;

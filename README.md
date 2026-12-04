@@ -35,9 +35,10 @@ routes zijn dan beschikbaar op http://127.0.0.1:4173/.
 ## Configuratie per locatie
 
 Bewerk `config/fontys.json` en `config/klokhuis.json`. Laat onbevestigde
-aantallen op `null`. Tel alleen ontvangen cadeaus die correct aan een wens
-gekoppeld zijn. Geef `deadline` op als ISO-datum (JJJJ-MM-DD) inclusief die
-kalenderdag. Zet `status` handmatig op `preparation`, `active`, `closed`
+aantallen op `null`. Tel bij `receivedGifts` alleen ontvangen cadeaus die
+correct aan een wens gekoppeld zijn. Als `filledWishes` is opgegeven, toont de
+meter de ingevulde en resterende wensen. Geef `deadline` op als ISO-datum
+(JJJJ-MM-DD) inclusief die kalenderdag. Zet `status` handmatig op `preparation`, `active`, `closed`
 of `completed`. De teller toont een extra bedanktekst wanneer beide aantallen
 bekend zijn en alle wensen zijn vervuld. De campagnestatus blijft handmatig.
 

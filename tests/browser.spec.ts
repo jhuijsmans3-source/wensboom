@@ -48,8 +48,14 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       });
       await page.goto(`http://wensboom.test/${location}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/De Wensboom\s*2026/);
-      await expect(page.getByText('Binnenkort vind je hier de actuele stand.')).toBeVisible();
-      await expect(page.locator('progress')).toHaveCount(0);
+      if (location === 'fontys') {
+        await expect(page.locator('#meter-count')).toHaveText('2 van de 16 wensen ingevuld.');
+        await expect(page.locator('#meter-remaining')).toHaveText('Nog 14 wensen over.');
+        await expect(page.getByRole('progressbar', { name: 'Kerstwensmeter' })).toHaveAttribute('value', '12.5');
+      } else {
+        await expect(page.getByText('Binnenkort vind je hier de actuele stand.')).toBeVisible();
+        await expect(page.locator('progress')).toHaveCount(0);
+      }
       await expect(page.getByText('De Wensboom is in voorbereiding.')).toBeVisible();
       expect(await page.locator('html').evaluate(el => el.scrollWidth)).toBe(width);
       expect(await page.locator('.steps p').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
@@ -82,7 +88,7 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       await expect(page.locator('.chimney-smoke i').first()).toHaveCSS('animation-name', 'none');
       const cta = page.getByRole('link', { name: 'Zo doe je mee' });
       const treeLocation = page.locator('.tree-location');
-      if (location === 'fontys') await expect(treeLocation).toHaveText('De Wensboom staat in R12 op de 2e verdieping.');
+      if (location === 'fontys') await expect(treeLocation.getByText('R12 · 2e verdieping', { exact: true })).toBeVisible();
       else await expect(treeLocation).toHaveCount(0);
       if (reviewWidths.includes(width)) await expect(cta).toBeInViewport({ ratio: 1 });
       if (process.env.WRITE_SCREENSHOTS && (width === 390 || width === 1440)) {
@@ -113,7 +119,9 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await expect(english).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
         await expect(page.getByText(/Thursday, 17 December 2026, inclusive/)).toBeVisible();
-        await expect(treeLocation).toHaveText('Find the Wensboom in room R12 on the second floor.');
+        await expect(treeLocation.getByText('R12 · Second floor', { exact: true })).toBeVisible();
+        await expect(page.locator('#meter-count')).toHaveText('2 of 16 wishes fulfilled.');
+        await expect(page.locator('#meter-remaining')).toHaveText('14 wishes remaining.');
         await expect(page).toHaveURL(/\/fontys\//);
         await page.getByRole('button', { name: 'NL' }).click();
         await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
