@@ -111,7 +111,7 @@ export default function Story({ location, config }: {
           <p className="invitation">{copy.invitation[location]}</p>
           {location === 'fontys' && <p className="tree-location">
             <span>{copy.fontysTreeLocation.label}</span>
-            <strong>R12 · {copy.fontysTreeLocation.floor}</strong>
+            <strong>R13 · {copy.fontysTreeLocation.floor}</strong>
           </p>}
           <a className="button" href="#meedoen">{copy.cta}</a>
         </div>
