@@ -44,13 +44,16 @@ export default function Story({ location, config }: {
     dateStyle: 'full', timeZone: 'UTC',
   }).format(new Date(config.deadline + 'T12:00:00Z'));
   const number = new Intl.NumberFormat(locale);
-  const { receivedGifts, totalWishes } = config;
-  const filledWishes = config.filledWishes ?? null;
-  const count = filledWishes ?? receivedGifts;
+  const { receivedGifts, totalWishes, filledWishes = null, inProgressWishes = null } = config;
+  const wishCount = inProgressWishes ?? filledWishes;
+  const count = wishCount ?? receivedGifts;
   const progress = getProgress(count, totalWishes);
   const giftProgress = getProgress(receivedGifts, totalWishes);
-  const remaining = filledWishes !== null && totalWishes !== null ? totalWishes - filledWishes : 0;
-  const meterCopy = filledWishes === null
+  const complete = inProgressWishes === null ? progress.complete : giftProgress.complete;
+  const remaining = wishCount !== null && totalWishes !== null ? totalWishes - wishCount : 0;
+  const meterCopy = inProgressWishes !== null
+    ? { known: copy.wishesInProgress, pendingTotal: copy.wishesInProgressTotalPending }
+    : filledWishes === null
     ? { known: copy.received, pendingTotal: copy.totalPending }
     : { known: copy.wishesFilled, pendingTotal: copy.wishesFilledTotalPending };
   const meterText = count === null ? copy.pending :
@@ -58,7 +61,7 @@ export default function Story({ location, config }: {
     meterCopy.known.replace('{count}', number.format(count)).replace('{total}', number.format(totalWishes));
 
   const [lead, ...localPartners] = partners[location];
-  return <div className="story" data-location={location} data-complete={progress.complete}>
+  return <div className="story" data-location={location} data-complete={complete}>
     <header className="hero">
       <div className="chimney-overlay" aria-hidden="true">
         <div className="chimney-art">
@@ -134,7 +137,7 @@ export default function Story({ location, config }: {
               : copy.wishesRemaining.replace('{count}', number.format(remaining))}
             </strong></p>}
             {progress.extra > 0 && <p>{copy.surplus.replace('{extra}', number.format(progress.extra))}</p>}
-            {progress.complete && <p className="thanks">{copy.thanks}</p>}
+            {complete && <p className="thanks">{copy.thanks}</p>}
             <p className="status">{copy.status[config.status]}</p>
           </div>
         </div>

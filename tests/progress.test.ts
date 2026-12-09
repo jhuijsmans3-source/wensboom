@@ -23,6 +23,9 @@ test('config validates campaign status, counts and calendar date', () => {
   }
   const wishes = { ...config, status: 'preparation', totalWishes: 16 };
   assert.equal(validateConfig({ ...wishes, filledWishes: 2 }).filledWishes, 2);
+  assert.equal(validateConfig({ ...wishes, inProgressWishes: 7 }).inProgressWishes, 7);
   assert.throws(() => validateConfig({ ...wishes, filledWishes: 17 }));
   assert.throws(() => validateConfig({ ...wishes, filledWishes: -1 }));
+  assert.throws(() => validateConfig({ ...wishes, inProgressWishes: 17 }));
+  assert.throws(() => validateConfig({ ...wishes, inProgressWishes: -1 }));
 });
