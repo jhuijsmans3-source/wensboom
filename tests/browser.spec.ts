@@ -49,9 +49,9 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       await page.goto(`http://wensboom.test/${location}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/De Wensboom\s*2026/);
       if (location === 'fontys') {
-        await expect(page.locator('#meter-count')).toHaveText('7 van de 27 wensen in behandeling.');
-        await expect(page.locator('#meter-remaining')).toHaveText('Nog 20 wensen over.');
-        await expect(page.getByRole('progressbar', { name: 'Kerstwensmeter' })).toHaveAttribute('value', String(700 / 27));
+        await expect(page.locator('#meter-count')).toHaveText('21 van de 36 wensen in behandeling.');
+        await expect(page.locator('#meter-remaining')).toHaveText('Nog 15 wensen over.');
+        await expect(page.getByRole('progressbar', { name: 'Kerstwensmeter' })).toHaveAttribute('value', String(2100 / 36));
         await expect(page.getByText('De Wensboom is open voor deelname.')).toBeVisible();
       } else {
         await expect(page.getByText('Binnenkort vind je hier de actuele stand.')).toBeVisible();
@@ -121,8 +121,8 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
         await expect(page.getByText(/Thursday, 17 December 2026, inclusive/)).toBeVisible();
         await expect(treeLocation.getByText('R13 · Second floor', { exact: true })).toBeVisible();
-        await expect(page.locator('#meter-count')).toHaveText('7 of 27 wishes in progress.');
-        await expect(page.locator('#meter-remaining')).toHaveText('20 wishes remaining.');
+        await expect(page.locator('#meter-count')).toHaveText('21 of 36 wishes in progress.');
+        await expect(page.locator('#meter-remaining')).toHaveText('15 wishes remaining.');
         await expect(page.getByText('The Giving Tree is open for participation.')).toBeVisible();
         await expect(page).toHaveURL(/\/fontys\//);
         await page.getByRole('button', { name: 'NL' }).click();
