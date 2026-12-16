@@ -53,8 +53,8 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await expect(page.locator('#meter-count')).toHaveText('36/36 – 100%');
         await expect(page.getByRole('progressbar', { name: 'Kerstwensen opgehaald' })).toHaveAttribute('value', '36');
         await expect(page.getByRole('progressbar', { name: 'Kerstwensen opgehaald' })).toHaveAttribute('max', '36');
-        await expect(page.locator('#gift-count')).toHaveText('De actuele inleverstand volgt.');
-        await expect(page.getByRole('progressbar', { name: 'Cadeautjes ingeleverd' })).toHaveCount(0);
+        await expect(page.locator('#gift-count')).toHaveText('23/36');
+        await expect(page.getByRole('progressbar', { name: 'Cadeautjes ingeleverd' })).toHaveAttribute('value', String(2300 / 36));
         await expect(page.getByRole('heading', { name: '36 wensen. 36 kinderen. Ontelbaar veel kerstmagie.' })).toBeVisible();
         await expect(page.getByText(/het juiste nummer en samen met de kerstbal, uiterlijk donderdag 17 december 2026/)).toBeVisible();
         await expect(page.getByText('Kan ik online een kerstbal kiezen?', { exact: true })).toHaveCount(0);
@@ -134,7 +134,8 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await expect(page.getByRole('heading', { name: 'All 36 Christmas wishes have been claimed!' })).toBeVisible();
         await expect(page.getByRole('progressbar', { name: 'Christmas wishes claimed' })).toHaveAttribute('value', '36');
         await expect(page.getByRole('heading', { name: 'Gifts dropped off' })).toBeVisible();
-        await expect(page.locator('#gift-count')).toHaveText('The latest drop-off count will follow.');
+        await expect(page.locator('#gift-count')).toHaveText('23/36');
+        await expect(page.getByRole('progressbar', { name: 'Gifts dropped off' })).toHaveAttribute('value', String(2300 / 36));
         await expect(page.getByRole('heading', { name: '36 wishes. 36 children. Countless moments of Christmas magic.' })).toBeVisible();
         await expect(page).toHaveURL(/\/fontys\//);
         await page.getByRole('button', { name: 'NL' }).click();
