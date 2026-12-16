@@ -49,17 +49,30 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       await page.goto(`http://wensboom.test/${location}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/De Wensboom\s*2026/);
       if (location === 'fontys') {
-        await expect(page.locator('#meter-count')).toHaveText('32 van de 36 wensen in behandeling.');
-        await expect(page.locator('#meter-remaining')).toHaveText('Nog 4 wensen over.');
-        await expect(page.getByRole('progressbar', { name: 'Kerstwensmeter' })).toHaveAttribute('value', String(3200 / 36));
-        await expect(page.getByText('De Wensboom is open voor deelname.')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Alle 36 kerstwensen zijn opgehaald!' })).toBeVisible();
+        await expect(page.locator('#meter-count')).toHaveText('36/36 – 100%');
+        await expect(page.getByRole('progressbar', { name: 'Kerstwensen opgehaald' })).toHaveAttribute('value', '36');
+        await expect(page.getByRole('progressbar', { name: 'Kerstwensen opgehaald' })).toHaveAttribute('max', '36');
+        await expect(page.locator('#gift-count')).toHaveText('De actuele inleverstand volgt.');
+        await expect(page.getByRole('progressbar', { name: 'Cadeautjes ingeleverd' })).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: '36 wensen. 36 kinderen. Ontelbaar veel kerstmagie.' })).toBeVisible();
+        await expect(page.getByText(/het juiste nummer en samen met de kerstbal, uiterlijk donderdag 17 december 2026/)).toBeVisible();
+        await expect(page.getByText('Kan ik online een kerstbal kiezen?', { exact: true })).toHaveCount(0);
+        await expect(page.locator('.tree-gifts .gift-stack')).toHaveCount(3);
+        await expect(page.locator('.tree-gifts')).toHaveCSS('animation-name', 'none');
+        expect(await page.locator('.celebration-dust').evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('none');
       } else {
         await expect(page.getByText('Binnenkort vind je hier de actuele stand.')).toBeVisible();
         await expect(page.locator('progress')).toHaveCount(0);
         await expect(page.getByText('De Wensboom is in voorbereiding.')).toBeVisible();
+        await expect(page.locator('.celebration-dust')).toHaveCount(0);
+        await expect(page.getByText(/uiterlijk donderdag 17 december 2026/)).toBeVisible();
+        await expect(page.getByText(/tweedehands in uitstekende staat/)).toBeVisible();
+        await expect(page.getByText(/nummer van de kerstbal duidelijk zichtbaar.*kerstbal houden/)).toBeVisible();
       }
       expect(await page.locator('html').evaluate(el => el.scrollWidth)).toBe(width);
-      expect(await page.locator('.steps p').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+      const bodyCopy = location === 'fontys' ? '.celebration-note p' : '.steps p';
+      expect(await page.locator(bodyCopy).first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
       const logoHeights: number[] = [];
       for (const [index, logo] of logos[location].entries()) {
         const img = page.locator('.partners img').nth(index);
@@ -80,14 +93,11 @@ for (const location of ['fontys', 'klokhuis'] as const) {
       if (location === 'fontys') await expect(copyright).toBeVisible();
       else await expect(copyright).toHaveCount(0);
       await expect(page.locator('.site-nav button')).toHaveCount(location === 'fontys' ? 2 : 0);
-      await expect(page.getByText(/uiterlijk donderdag 17 december 2026/)).toBeVisible();
-      await expect(page.getByText(/tweedehands in uitstekende staat/)).toBeVisible();
-      await expect(page.getByText(/nummer van de kerstbal duidelijk zichtbaar.*kerstbal houden/)).toBeVisible();
       expect(await page.locator('.snow').evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('none');
       expect(await page.locator('.snow').evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
       await expect(page.locator('.tree-sparks i').first()).toHaveCSS('animation-name', 'none');
       await expect(page.locator('.chimney-smoke i').first()).toHaveCSS('animation-name', 'none');
-      const cta = page.getByRole('link', { name: 'Zo doe je mee' });
+      const cta = page.getByRole('link', { name: location === 'fontys' ? 'Zo lever je je cadeau in' : 'Zo doe je mee' });
       const treeLocation = page.locator('.tree-location');
       if (location === 'fontys') await expect(treeLocation.getByText('R13 · 2e verdieping', { exact: true })).toBeVisible();
       else await expect(treeLocation).toHaveCount(0);
@@ -119,11 +129,13 @@ for (const location of ['fontys', 'klokhuis'] as const) {
         await page.keyboard.press('Enter');
         await expect(english).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-        await expect(page.getByText(/Thursday, 17 December 2026, inclusive/)).toBeVisible();
+        await expect(page.getByText(/Thursday,? 17 December 2026/)).toBeVisible();
         await expect(treeLocation.getByText('R13 · Second floor', { exact: true })).toBeVisible();
-        await expect(page.locator('#meter-count')).toHaveText('32 of 36 wishes in progress.');
-        await expect(page.locator('#meter-remaining')).toHaveText('4 wishes remaining.');
-        await expect(page.getByText('The Giving Tree is open for participation.')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'All 36 Christmas wishes have been claimed!' })).toBeVisible();
+        await expect(page.getByRole('progressbar', { name: 'Christmas wishes claimed' })).toHaveAttribute('value', '36');
+        await expect(page.getByRole('heading', { name: 'Gifts dropped off' })).toBeVisible();
+        await expect(page.locator('#gift-count')).toHaveText('The latest drop-off count will follow.');
+        await expect(page.getByRole('heading', { name: '36 wishes. 36 children. Countless moments of Christmas magic.' })).toBeVisible();
         await expect(page).toHaveURL(/\/fontys\//);
         await page.getByRole('button', { name: 'NL' }).click();
         await expect(page.locator('html')).toHaveAttribute('lang', 'nl');

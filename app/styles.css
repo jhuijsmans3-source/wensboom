@@ -257,6 +257,17 @@ picture[data-logo='klokhuis.png']::before {
   color: #ffe3a7;
   text-shadow: 0 2px 4px #251219, 0 0 18px #ffad626c;
 }
+.hero h2.celebration-headline {
+  max-width: 20ch;
+  font-size: clamp(2.05rem, 3.8vw, 3.65rem);
+  line-height: .96;
+}
+.celebration-headline strong {
+  color: #fff0bb;
+  font: 700 1.65em/.85 Georgia, serif;
+  text-shadow: 0 2px 4px #50251a, 0 0 .55em #ffbf6666;
+}
+.celebration-headline span { display: block; margin-top: .13em; }
 .invitation {
   max-width: 46ch;
   margin: .65rem auto 1rem;
@@ -369,6 +380,70 @@ picture[data-logo='klokhuis.png']::before {
 .gift-stack.first { right: 10%; }
 .gift-stack.second { right: 32%; width: 36%; background-image: url('/art/gifts.webp'); }
 .gift-stack.third { right: 63%; width: 22%; }
+[data-celebration=true] .hero-tree::before {
+  filter: brightness(1.13) saturate(1.1) drop-shadow(0 0 1.6rem #ffbb628a);
+}
+[data-celebration=true] .hero-tree::after {
+  inset: auto -21% -12%;
+  height: 38%;
+  background: radial-gradient(ellipse closest-side, #ffd693d4, #ffae585c 48%, transparent 82%);
+}
+[data-celebration=true] .tree-star {
+  filter: brightness(1.35) drop-shadow(0 0 1.35rem #ffb955);
+}
+[data-celebration=true] .tree-sparks i { width: 5.2%; }
+[data-celebration=true] .tree-gifts { animation: celebration-gifts 1.2s ease-out both; }
+[data-celebration=true] .gift-stack {
+  bottom: -7%;
+  filter: drop-shadow(0 .4rem .42rem #261021a6) drop-shadow(0 0 .75rem #ffd9954d);
+}
+[data-celebration=true] .gift-stack.first { width: 36%; right: 3%; }
+[data-celebration=true] .gift-stack.second { width: 44%; right: 29%; }
+[data-celebration=true] .gift-stack.third { width: 28%; right: 65%; }
+.celebration-dust {
+  position: absolute;
+  inset: 3% -10% -9%;
+  pointer-events: none;
+}
+.celebration-dust::before, .celebration-dust::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .63;
+  animation: celebration-dust 6.4s ease-in-out infinite alternate;
+}
+.celebration-dust::before {
+  background:
+    radial-gradient(circle at 27% 19%, #fff8cc 0 1px, #ffbd633b 2px, transparent 6px),
+    radial-gradient(circle at 74% 29%, #fff4bb 0 1.5px, #fdad535c 2px, transparent 7px),
+    radial-gradient(circle at 19% 46%, #ffe1a0 0 1px, transparent 3px),
+    radial-gradient(circle at 84% 52%, #ffdb8d 0 1px, transparent 4px),
+    radial-gradient(circle at 24% 65%, #fff8dc 0 1px, #ffbd6355 2px, transparent 8px),
+    radial-gradient(circle at 91% 71%, #ffdb8d 0 1.5px, transparent 4px),
+    radial-gradient(circle at 17% 83%, #fff4bb 0 1.4px, #ffbd6344 3px, transparent 7px),
+    radial-gradient(circle at 78% 89%, #fff4bb 0 1px, transparent 4px),
+    radial-gradient(circle at 35% 94%, #ffd180 0 1px, transparent 3px);
+}
+.celebration-dust::after {
+  inset: 8% 2% 2% 7%;
+  background:
+    radial-gradient(circle at 17% 32%, #ffd180 0 1px, transparent 3px),
+    radial-gradient(circle at 77% 23%, #ffdd96 0 1px, transparent 4px),
+    radial-gradient(circle at 91% 44%, #fff5cd 0 1px, transparent 5px),
+    radial-gradient(circle at 12% 65%, #ffdd96 0 1px, transparent 3px),
+    radial-gradient(circle at 25% 80%, #ffdd96 0 1px, transparent 4px),
+    radial-gradient(circle at 92% 78%, #fff4bb 0 1.2px, transparent 5px),
+    radial-gradient(circle at 63% 91%, #fff4bb 0 1px, transparent 4px);
+  animation-delay: -3.2s;
+}
+@keyframes celebration-dust {
+  from { opacity: .3; transform: translateY(3px); }
+  to { opacity: .9; transform: translateY(-8px); }
+}
+@keyframes celebration-gifts {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .hero-props {
   position: absolute;
   width: clamp(102px, 17vw, 235px);
@@ -467,6 +542,59 @@ picture[data-logo='klokhuis.png']::before {
 progress { width: 100%; height: 1.15rem; margin: .25rem 0; accent-color: #ad5f16; }
 progress::-webkit-progress-bar { border: 1px solid #a26a33; border-radius: 999px; background: #61352a; }
 progress::-webkit-progress-value { border-radius: 999px; background: linear-gradient(#ffdf89, #cf7e16); }
+.celebration-meter {
+  display: grid;
+  gap: .75rem;
+  margin: .8rem auto 0;
+  text-align: left;
+}
+.celebration-meter > div {
+  min-width: 0;
+  border-top: 1px solid #71351e40;
+  padding-top: .65rem;
+}
+.celebration-meter h3 {
+  margin-bottom: .14rem;
+  color: #702333;
+  font: 750 1rem/1.28 system-ui, sans-serif;
+}
+.celebration-meter strong { font-size: clamp(1.15rem, 2.45vw, 1.65rem); }
+.celebration-meter progress {
+  appearance: none;
+  display: block;
+  overflow: hidden;
+  height: .55rem;
+  margin: .35rem 0 0;
+  border: none;
+  border-radius: 999px;
+  background: #61352a;
+}
+.celebration-meter progress::-webkit-progress-bar { border: 0; }
+.celebration-meter progress::-moz-progress-bar { background: linear-gradient(#ffdf89, #cf7e16); }
+.celebration-note {
+  width: min(100% - 2rem, 49rem);
+  margin: clamp(2.2rem, 6vw, 4.5rem) auto 0;
+  padding: clamp(1.2rem, 4vw, 2.55rem);
+  border: 1px solid #e6b37385;
+  border-radius: .5rem;
+  background: radial-gradient(ellipse at 50% 0, #55314d, #281b2eea 68%);
+  box-shadow: 0 .65rem 2rem #100b1966;
+  text-align: center;
+}
+.celebration-note h2 {
+  margin: 0 auto .65rem;
+  color: #ffe0a1;
+  font: 400 clamp(2rem, 4.35vw, 3.25rem)/1.07 var(--script);
+  text-wrap: balance;
+}
+.celebration-note p { max-width: 52ch; margin-inline: auto; }
+.celebration-note .celebration-reminder {
+  margin-top: 1rem;
+  padding-top: .9rem;
+  border-top: 1px solid #e6b37366;
+  color: #ffecd2;
+  font-weight: 580;
+}
 
 .participate {
   position: relative;
@@ -667,6 +795,10 @@ footer p { margin: .45rem 0 1.2rem; text-shadow: 0 2px 4px #3f1428; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (min-width: 641px) {
+  .celebration-meter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 }
 
 @media (min-width: 951px) {

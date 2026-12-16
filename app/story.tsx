@@ -45,6 +45,11 @@ export default function Story({ location, config }: {
   }).format(new Date(config.deadline + 'T12:00:00Z'));
   const number = new Intl.NumberFormat(locale);
   const { receivedGifts, totalWishes, filledWishes = null, inProgressWishes = null } = config;
+  const celebration = location === 'fontys' && totalWishes !== null && totalWishes > 0
+    && inProgressWishes === totalWishes
+    ? { total: totalWishes, label: number.format(totalWishes) }
+    : null;
+  const celebrationCopy = copy.celebration;
   const wishCount = inProgressWishes ?? filledWishes;
   const count = wishCount ?? receivedGifts;
   const progress = getProgress(count, totalWishes);
@@ -61,7 +66,10 @@ export default function Story({ location, config }: {
     meterCopy.known.replace('{count}', number.format(count)).replace('{total}', number.format(totalWishes));
 
   const [lead, ...localPartners] = partners[location];
-  return <div className="story" data-location={location} data-complete={complete}>
+  const [recipientQuestion, , unableToBringGift] = copy.faq;
+  const questions = celebration ? [recipientQuestion, unableToBringGift] : copy.faq;
+  return <div className="story" data-location={location} data-complete={complete}
+    data-celebration={celebration ? true : undefined}>
     <header className="hero">
       <div className="chimney-overlay" aria-hidden="true">
         <div className="chimney-art">
@@ -95,10 +103,11 @@ export default function Story({ location, config }: {
               }}
             />)}
           </div>
-          {receivedGifts !== null && receivedGifts > 0 && <div className="tree-gifts">
+          {celebration && <div className="celebration-dust" />}
+          {(celebration || (receivedGifts !== null && receivedGifts > 0)) && <div className="tree-gifts">
             <i className="gift-stack first" />
-            {(giftProgress.percent ?? 0) >= 40 && <i className="gift-stack second" />}
-            {(giftProgress.percent ?? 0) >= 75 && <i className="gift-stack third" />}
+            {(celebration || (giftProgress.percent ?? 0) >= 40) && <i className="gift-stack second" />}
+            {(celebration || (giftProgress.percent ?? 0) >= 75) && <i className="gift-stack third" />}
           </div>}
         </div>
         <div className="hero-props" />
@@ -110,13 +119,18 @@ export default function Story({ location, config }: {
           <p>{copy.edition[location]}</p>
         </div>
         <div className="hero-message">
-          <h2>{copy.slogan}</h2>
-          <p className="invitation">{copy.invitation[location]}</p>
+          {celebration ? <h2 className="celebration-headline">
+            {celebrationCopy.headlineStart} <strong>{celebration.label}</strong>{' '}
+            <span>{celebrationCopy.headlineEnd}</span>
+          </h2> : <h2>{copy.slogan}</h2>}
+          <p className="invitation">{celebration
+            ? celebrationCopy.invitation.replace('{total}', celebration.label)
+            : copy.invitation[location]}</p>
           {location === 'fontys' && <p className="tree-location">
             <span>{copy.fontysTreeLocation.label}</span>
             <strong>R13 · {copy.fontysTreeLocation.floor}</strong>
           </p>}
-          <a className="button" href="#meedoen">{copy.cta}</a>
+          <a className="button" href="#meedoen">{celebration ? celebrationCopy.cta : copy.cta}</a>
         </div>
       </div>
     </header>
@@ -128,22 +142,44 @@ export default function Story({ location, config }: {
           <div className="meter-copy">
             <h2 id="meter-title">{copy.meter}</h2>
             <p className="meter-subtitle">{copy.meterSubtitle}</p>
-            {progress.percent !== null && <progress aria-labelledby="meter-title"
-              aria-describedby={remaining > 0 ? 'meter-count meter-remaining' : 'meter-count'}
-              value={progress.percent} max={100} />}
-            <p id="meter-count">{meterText}</p>
-            {remaining > 0 && <p id="meter-remaining"><strong>{remaining === 1
-              ? copy.oneWishRemaining
-              : copy.wishesRemaining.replace('{count}', number.format(remaining))}
-            </strong></p>}
-            {progress.extra > 0 && <p>{copy.surplus.replace('{extra}', number.format(progress.extra))}</p>}
-            {complete && <p className="thanks">{copy.thanks}</p>}
-            <p className="status">{copy.status[config.status]}</p>
+            {celebration ? <div className="celebration-meter">
+              <div>
+                <h3 id="claimed-wishes">{celebrationCopy.wishes}</h3>
+                <p id="meter-count"><strong>{celebration.label}/{celebration.label} – 100%</strong></p>
+                <progress aria-labelledby="claimed-wishes" aria-describedby="meter-count"
+                  value={celebration.total} max={celebration.total} />
+              </div>
+              <div>
+                <h3 id="dropped-off-gifts">{celebrationCopy.gifts}</h3>
+                {receivedGifts === null ? <p id="gift-count">{celebrationCopy.giftsPending}</p> : <>
+                  <p id="gift-count"><strong>{number.format(receivedGifts)}/{celebration.label}</strong></p>
+                  {giftProgress.percent !== null && <progress aria-labelledby="dropped-off-gifts"
+                    aria-describedby="gift-count" value={giftProgress.percent} max={100} />}
+                  {giftProgress.extra > 0 && <p>{copy.surplus.replace('{extra}', number.format(giftProgress.extra))}</p>}
+                </>}
+              </div>
+            </div> : <>
+              {progress.percent !== null && <progress aria-labelledby="meter-title"
+                aria-describedby={remaining > 0 ? 'meter-count meter-remaining' : 'meter-count'}
+                value={progress.percent} max={100} />}
+              <p id="meter-count">{meterText}</p>
+              {remaining > 0 && <p id="meter-remaining"><strong>{remaining === 1
+                ? copy.oneWishRemaining
+                : copy.wishesRemaining.replace('{count}', number.format(remaining))}
+              </strong></p>}
+              {progress.extra > 0 && <p>{copy.surplus.replace('{extra}', number.format(progress.extra))}</p>}
+              {complete && <p className="thanks">{copy.thanks}</p>}
+              <p className="status">{copy.status[config.status]}</p>
+            </>}
           </div>
         </div>
       </section>
 
-      <section className="participate" id="meedoen" tabIndex={-1}>
+      {celebration ? <section className="celebration-note" id="meedoen" tabIndex={-1}>
+        <h2>{celebrationCopy.closing.replaceAll('{total}', celebration.label)}</h2>
+        <p>{celebrationCopy.thanks}</p>
+        <p className="celebration-reminder">{celebrationCopy.reminder.replace('{date}', date)}</p>
+      </section> : <section className="participate" id="meedoen" tabIndex={-1}>
         <h2>{copy.cta}</h2>
         <p className="intro">{copy.intro}</p>
         <ol className="steps">
@@ -156,11 +192,11 @@ export default function Story({ location, config }: {
             <p>{description.replace('{date}', date)}</p>
           </li>)}
         </ol>
-      </section>
+      </section>}
 
       <section className="faq">
         <h2>{copy.questions}</h2>
-        {copy.faq.map(([question, answer]) => <details key={question}>
+        {questions.map(([question, answer]) => <details key={question}>
           <summary>{question}</summary><p>{answer}</p>
         </details>)}
       </section>
